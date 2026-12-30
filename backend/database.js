@@ -2,6 +2,7 @@ const path = require("path");
 const sqlite3 = require("sqlite3").verbose();
 
 const dbPath = path.join(__dirname, "ecommerce.db");
+
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
     console.error("Failed to connect to SQLite database:", err.message);
@@ -13,6 +14,20 @@ const db = new sqlite3.Database(dbPath, (err) => {
 db.serialize(() => {
   db.run("PRAGMA foreign_keys = ON");
 
+  // Users Table - Login Authentication
+  db.run(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      password TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'customer'
+        CHECK (role IN ('admin', 'customer')),
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Customers Table
   db.run(`
     CREATE TABLE IF NOT EXISTS customers (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,6 +41,7 @@ db.serialize(() => {
     )
   `);
 
+  // Products Table
   db.run(`
     CREATE TABLE IF NOT EXISTS products (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -39,6 +55,7 @@ db.serialize(() => {
     )
   `);
 
+  // Orders Table
   db.run(`
     CREATE TABLE IF NOT EXISTS orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

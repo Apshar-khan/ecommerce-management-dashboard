@@ -1,9 +1,22 @@
-
 import { useState } from "react";
-import { Search, Bell, Menu, AlertTriangle, PackageX, X } from "lucide-react";
+import {
+  Bell,
+  Menu,
+  AlertTriangle,
+  PackageX,
+  X,
+  LogOut,
+} from "lucide-react";
 
-function Header({ activePage, onMenuClick, products = [] }) {
-  const [showNotifications, setShowNotifications] = useState(false);
+function Header({
+  activePage,
+  onMenuClick,
+  products = [],
+  user,
+  onLogout,
+}) {
+  const [showNotifications, setShowNotifications] =
+    useState(false);
 
   const outOfStockProducts = products.filter(
     (product) => Number(product.stock) === 0
@@ -11,11 +24,23 @@ function Header({ activePage, onMenuClick, products = [] }) {
 
   const lowStockProducts = products.filter(
     (product) =>
-      Number(product.stock) > 0 && Number(product.stock) <= 10
+      Number(product.stock) > 0 &&
+      Number(product.stock) <= 10
   );
 
   const totalNotifications =
-    outOfStockProducts.length + lowStockProducts.length;
+    outOfStockProducts.length +
+    lowStockProducts.length;
+
+  const userInitials = user?.name
+    ? user.name
+        .trim()
+        .split(/\s+/)
+        .map((word) => word[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase()
+    : "AD";
 
   return (
     <header className="top-header">
@@ -30,26 +55,33 @@ function Header({ activePage, onMenuClick, products = [] }) {
         </button>
 
         <div>
-          <p className="breadcrumb">Pages / {activePage}</p>
+          <p className="breadcrumb">
+            Pages / {activePage}
+          </p>
           <h1>{activePage}</h1>
         </div>
       </div>
 
       <div className="header-actions">
-
         <div className="notification-wrapper">
           <button
             type="button"
             className="notification-button"
             aria-label="Notifications"
             aria-expanded={showNotifications}
-            onClick={() => setShowNotifications((previous) => !previous)}
+            onClick={() =>
+              setShowNotifications(
+                (previous) => !previous
+              )
+            }
           >
             <Bell size={20} />
 
             {totalNotifications > 0 && (
               <span className="notification-count">
-                {totalNotifications > 99 ? "99+" : totalNotifications}
+                {totalNotifications > 99
+                  ? "99+"
+                  : totalNotifications}
               </span>
             )}
           </button>
@@ -59,13 +91,17 @@ function Header({ activePage, onMenuClick, products = [] }) {
               <div className="notification-header">
                 <div>
                   <h3>Notifications</h3>
-                  <p>{totalNotifications} stock alert(s)</p>
+                  <p>
+                    {totalNotifications} stock alert(s)
+                  </p>
                 </div>
 
                 <button
                   type="button"
                   className="notification-close"
-                  onClick={() => setShowNotifications(false)}
+                  onClick={() =>
+                    setShowNotifications(false)
+                  }
                   aria-label="Close notifications"
                 >
                   <X size={18} />
@@ -85,7 +121,10 @@ function Header({ activePage, onMenuClick, products = [] }) {
                     <div className="notification-content">
                       <strong>Out of Stock</strong>
                       <p>{product.name}</p>
-                      <span>SKU: {product.sku || "N/A"} · 0 units left</span>
+                      <span>
+                        SKU: {product.sku || "N/A"} · 0
+                        units left
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -103,7 +142,8 @@ function Header({ activePage, onMenuClick, products = [] }) {
                       <strong>Low Stock</strong>
                       <p>{product.name}</p>
                       <span>
-                        SKU: {product.sku || "N/A"} · {product.stock} units left
+                        SKU: {product.sku || "N/A"} ·{" "}
+                        {product.stock} units left
                       </span>
                     </div>
                   </div>
@@ -113,7 +153,10 @@ function Header({ activePage, onMenuClick, products = [] }) {
                   <div className="notification-empty">
                     <Bell size={28} />
                     <strong>All good!</strong>
-                    <p>No low-stock or out-of-stock products.</p>
+                    <p>
+                      No low-stock or out-of-stock
+                      products.
+                    </p>
                   </div>
                 )}
               </div>
@@ -121,7 +164,25 @@ function Header({ activePage, onMenuClick, products = [] }) {
           )}
         </div>
 
-        <div className="header-avatar">AD</div>
+        {/* Admin Profile */}
+        <div
+          className="header-avatar"
+          title={user?.name || "Admin"}
+        >
+          {userInitials}
+        </div>
+
+        {/* Logout Button */}
+        <button
+          type="button"
+          className="header-logout-button"
+          onClick={onLogout}
+          title="Logout"
+          aria-label="Logout"
+        >
+          <LogOut size={18} />
+          <span>Logout</span>
+        </button>
       </div>
     </header>
   );
